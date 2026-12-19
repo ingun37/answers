@@ -86,7 +86,7 @@ function comparePages(a: PageContent, b: PageContent) {
   return compareTitles(a._pageTitle, b._pageTitle);
 }
 const children = computed(() =>
-  [...props.page._childPageContents].sort(comparePages),
+  [...props.page._childPageContents].sort(comparePages).filter(x => 0 < x._answers),
 );
 </script>
 
