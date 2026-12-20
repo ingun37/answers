@@ -6,6 +6,8 @@ import Fonts from 'unplugin-fonts/vite'
 import VueRouter from 'unplugin-vue-router/vite'
 
 // Utilities
+import { copyFile, mkdir, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -15,6 +17,20 @@ export default defineConfig({
     VueRouter({
       dts: 'src/typed-router.d.ts',
     }),
+    {
+      name: 'static-item-pages',
+      apply: 'build',
+      async writeBundle({ dir }) {
+        if (!dir) return
+        // GitHub Pages needs a real entry file for each direct item request.
+        for (const file of await readdir(join(dir, 'pages'))) {
+          if (!/^[a-f0-9]{40}\.json$/.test(file)) continue
+          const item = join(dir, 'item', file.slice(0, -5))
+          await mkdir(item, { recursive: true })
+          await copyFile(join(dir, 'index.html'), join(item, 'index.html'))
+        }
+      },
+    },
     Vue({
       template: { transformAssetUrls },
     }),

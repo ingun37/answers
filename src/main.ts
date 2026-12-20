@@ -5,6 +5,7 @@
  */
 
 // Plugins
+import router from "@/router";
 import { registerPlugins } from "@/plugins";
 
 // Components
@@ -20,4 +21,5 @@ const app = createApp(App);
 
 registerPlugins(app);
 
-app.mount("#app");
+// Resolve deep links before the first page fetch.
+router.isReady().then(() => app.mount("#app"));

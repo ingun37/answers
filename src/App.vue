@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts" setup>
-import { watch, ref } from "vue";
+import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { decodePage, type Page } from "@/types.ts";
 import About from "@/components/About.vue";
@@ -39,9 +39,11 @@ function loaded(page: Page) {
   title.value = page._pageContent._pageTitle;
 }
 function updateSha(sha: string) {
-  sha1.value = sha;
+  const query = { ...route.query };
+  delete query.sha1;
   return router.replace({
-    query: { ...route.query, sha1: sha },
+    path: sha === DEFAULT_SHA1 ? "/" : `/item/${sha}/`,
+    query,
   });
 }
 async function goBack() {
@@ -59,24 +61,10 @@ const DEFAULT_SHA1 = "2aed5404c83f7a46aa249e0a6328af756b19d513";
 const route = useRoute();
 const router = useRouter();
 
-const sha1 = ref<string>(DEFAULT_SHA1);
-
-function normalizeSha1(q: unknown): string {
-  if (Array.isArray(q)) {
-    const v = q[0]?.trim() ?? "";
-    return v ? v : DEFAULT_SHA1;
-  } else {
-    const v = typeof q === "string" ? q.trim() : "";
-    return v ? v : DEFAULT_SHA1;
-  }
-}
-
-watch(
-  () => route.query.sha1,
-  (q) => {
-    sha1.value = normalizeSha1(q);
-  },
-  { immediate: true },
-);
+const sha1 = computed(() => {
+  const id = "sha1" in route.params ? route.params.sha1 : route.query.sha1;
+  const value = (Array.isArray(id) ? id[0] : id)?.trim();
+  return value && /^[a-f0-9]{40}$/i.test(value) ? value.toLowerCase() : DEFAULT_SHA1;
+});
 const aboutOpen = ref(false);
 </script>
